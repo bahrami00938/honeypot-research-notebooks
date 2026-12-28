@@ -1,43 +1,54 @@
-# Honeypot Detection: Text and User Features
+# تشخیص حساب‌ها با ترکیب متن و ویژگی‌های عددی در دیتاست Honeypot
 
-Research notebooks for binary classification using text and numerical user features. The experiments combine representations such as BERT, GloVe, FastText, TF-IDF and Word2Vec with user-level features. These notebooks are a cleaned presentation of the supplied research code, not a verified reproduction of a paper.
+این مخزن شامل کدهای پژوهشی برای **دسته‌بندی دودویی روی دیتاست Honeypot** است. در این آزمایش‌ها، متن مربوط به کاربران با روش‌هایی مانند BERT، GloVe، FastText، TF-IDF و Word2Vec نمایش داده می‌شود و در مدل‌های ترکیبی در کنار ویژگی‌های عددی کاربران قرار می‌گیرد. بعضی دفترچه‌ها علاوه بر مدل ترکیبی، سلول‌های اکتشافی یا مدل صرفاً متنی هم دارند.
 
-## Experiments
+کدها بر اساس دفترچه‌های پژوهشی موجود مرتب شده‌اند؛ بازتولید کامل مقاله و نتایج آن هنوز تأیید نشده است.
 
-| Notebook | Main experiment |
+## آزمایش‌ها
+
+| دفترچه | روش اصلی |
 | --- | --- |
-| `notebooks/pytorch_bert_film.ipynb` | PyTorch, BERT, FiLM and five numerical features |
-| `notebooks/pytorch_glove.ipynb` | PyTorch, GloVe and twelve numerical features |
-| `notebooks/tensorflow_fasttext.ipynb` | TensorFlow, FastText and numerical features |
-| `notebooks/tensorflow_tfidf.ipynb` | TensorFlow, TF-IDF and numerical features |
-| `notebooks/tensorflow_word2vec.ipynb` | TensorFlow, Word2Vec and numerical features; also contains exploratory FastText cells |
+| `notebooks/pytorch_bert_film.ipynb` | ترکیب BERT و لایهٔ FiLM با پنج ویژگی عددی در PyTorch |
+| `notebooks/pytorch_glove.ipynb` | ترکیب GloVe با دوازده ویژگی عددی در PyTorch |
+| `notebooks/tensorflow_fasttext.ipynb` | استفاده از FastText و ویژگی‌های عددی در TensorFlow |
+| `notebooks/tensorflow_tfidf.ipynb` | ترکیب TF-IDF و ویژگی‌های عددی در TensorFlow |
+| `notebooks/tensorflow_word2vec.ipynb` | آزمایش‌های Word2Vec و ویژگی‌های عددی در TensorFlow؛ شامل سلول‌های اکتشافی FastText نیز هست |
 
-Each notebook includes its original filename in the first cell. Existing cell outputs and execution counts were cleared; notebook `pip` magics were made explicit and preprocessing and data splits were updated to reduce leakage. Some notebooks include exploratory or repeated cells and are not organized as independent production pipelines.
+نام اصلی هر فایل در نخستین سلول دفترچه نوشته شده است. خروجی‌های ذخیره‌شده و شمارهٔ اجرای سلول‌ها پاک شده‌اند. تعدادی از سلول‌ها اکتشافی یا تکراری‌اند و دفترچه‌ها هنوز خط لولهٔ مستقل و آمادهٔ استفادهٔ عملیاتی نیستند.
 
-## Data and setup
+## داده‌های موردنیاز
 
-The notebooks were written for Google Colab and expect two files that are **not included** in this repository:
+این دفترچه‌ها برای Google Colab نوشته شده‌اند و به دو فایل نیاز دارند که **در این مخزن قرار نگرفته‌اند**:
 
-- A CSV named `random foresthoneypot.csv`, loaded from `/content/`, containing user-level numerical features.
-- A tab-separated `honeypot.txt` (one notebook refers to `honeypot (1).txt`), loaded from a path in Google Drive, containing text and labels.
+- فایل `random foresthoneypot.csv` در مسیر `/content/`، شامل ویژگی‌های عددی کاربران.
+- فایل `honeypot.txt` با ستون‌های جداشده با tab در Google Drive، شامل متن و برچسب‌ها. یکی از دفترچه‌ها به نام `honeypot (1).txt` اشاره می‌کند.
 
-They merge the files on `user_id` and refer to columns including `text`, `label`, `change_rate`, `NumerOfFollowings`, `num_mentions_user`, `min_following` and `max_following`. The GloVe notebook expects additional features. Inspect each notebook for its exact schema. Data provenance, license and availability have not been established here; obtain permission to use and share the data before doing so.
+دو فایل بر اساس ستون `user_id` به هم متصل می‌شوند. کد به ستون‌هایی از جمله `text`، `label`، `change_rate`، `NumerOfFollowings`، `num_mentions_user`، `min_following` و `max_following` نیاز دارد؛ دفترچهٔ GloVe ویژگی‌های بیشتری نیز استفاده می‌کند. ساختار دقیق موردنیاز را در هر دفترچه بررسی کنید.
 
-Open a notebook in Colab or Jupyter, provide the data, and update the paths and Drive-mount cell to match your environment. The notebooks import pandas, NumPy, scikit-learn, matplotlib, TensorFlow/Keras, PyTorch, Transformers and other packages such as ekphrasis, torchtext, gensim and tensorflow-hub depending on the experiment. They also download pretrained models or embeddings; some are large. The original notebooks do not specify a complete compatible environment, and their installation cells may need adjustment for current package versions. GPU, network access and substantial memory may be required.
+منشأ، مجوز و دسترسی داده‌ها در این مخزن تأیید نشده‌اند. پیش از استفاده یا انتشار داده‌ها، مجوز مربوط را بررسی کنید.
 
-## Research limitations
+## اجرا
 
-- **Leakage safeguards:** the notebooks split rows by `user_id` before fitting scalers, vocabularies, TF-IDF, tokenizers or Word2Vec on the training partition. Group splits are deterministic but are not stratified; execution stops if a partition lacks a class. Test rows and users must remain untouched until final evaluation.
-- **Further audit required:** the source and construction of the externally supplied random-forest features are unknown. They may already contain target or test information; their provenance must be verified. Some notebooks explore multiple models on the same test split, so selecting a model based on test results can still bias evaluation. Use validation data for model selection and a fresh held-out test set for the final report.
-- The supplied notebooks contained saved errors in some runs, including `NameError`, `KeyError` and `NotImplementedError`. Clearing outputs does not resolve those errors. Cells may need correction or a compatible environment before execution.
-- The original code uses local Colab/Drive paths, repeated exploratory cells. Validate row alignment and dataset provenance before reproducing results. Split proportions are approximate because the split is by user rather than row.
-- No model training or end-to-end reproduction has been performed for this repository because the required datasets and original environment were not provided with these notebooks.
+1. دفترچهٔ موردنظر را در Google Colab یا Jupyter باز کنید.
+2. فایل‌های داده را فراهم کنید و مسیر فایل‌ها و سلول اتصال به Google Drive را با محیط خود هماهنگ کنید.
+3. کتابخانه‌های موردنیاز دفترچه و نسخه‌های سازگار آن‌ها را نصب کنید و سلول‌ها را با توجه به توضیحات اجرا کنید.
 
-## Repository structure
+بسته به آزمایش، کتابخانه‌هایی مانند pandas، NumPy، scikit-learn، matplotlib، TensorFlow/Keras، PyTorch، Transformers، ekphrasis، torchtext، gensim و tensorflow-hub استفاده می‌شوند. بعضی مدل‌ها و بردارهای ازپیش‌آموزش‌دیده هنگام اجرا دریافت می‌شوند و حجم زیادی دارند. فایل محیط سازگار کامل برای کد اصلی مشخص نشده است؛ ممکن است سلول‌های نصب به تنظیم نسخه نیاز داشته باشند. اجرای بعضی آزمایش‌ها به GPU، اینترنت و حافظهٔ قابل‌توجه نیاز دارد.
+
+## ارزیابی و محدودیت‌ها
+
+- **کاهش نشت داده:** تقسیم داده‌ها پیش از آموزشِ مقیاس‌گذار، واژه‌نامه، TF-IDF، توکن‌ساز و Word2Vec بر اساس `user_id` انجام می‌شود. این ابزارهای پیش‌پردازش فقط با بخش آموزش تنظیم می‌شوند و کاربران بین آموزش، اعتبارسنجی و آزمون مشترک نیستند.
+- تقسیم گروهی با مقدار تصادفی ثابت انجام می‌شود، اما لایه‌بندی‌شده نیست. اگر یک بخش یکی از کلاس‌ها را نداشته باشد، اجرا با پیام خطا متوقف می‌شود. نسبت تعداد ردیف‌ها نیز به دلیل تقسیم بر اساس کاربر تقریبی است.
+- **بررسی بیشتر لازم است:** منشأ و روش ساخت ویژگی‌های عددی موجود در فایل خارجی مشخص نیست. ممکن است این ویژگی‌ها پیش‌تر به اطلاعات برچسب یا آزمون وابسته شده باشند؛ برای اطمینان باید فرایند تولید آن‌ها بررسی شود.
+- برخی دفترچه‌ها چند مدل را روی یک مجموعهٔ آزمون بررسی می‌کنند. انتخاب مدل با استفاده از نتیجهٔ آزمون می‌تواند ارزیابی را خوش‌بینانه کند؛ برای انتخاب مدل از اعتبارسنجی و برای گزارش نهایی از آزمون دست‌نخورده استفاده کنید.
+- در خروجی‌های ذخیره‌شدهٔ نسخهٔ اولیه خطاهایی از جمله `NameError`، `KeyError` و `NotImplementedError` وجود داشت. پاک‌کردن خروجی‌ها به معنی رفع این خطاها نیست و ممکن است سلول‌ها یا نسخهٔ کتابخانه‌ها به اصلاح نیاز داشته باشند.
+- آموزش کامل و بازتولید انتهابه‌انتهای نتایج انجام نشده، چون داده‌ها و محیط اصلی همراه دفترچه‌ها در دسترس نبودند.
+
+## ساختار مخزن
 
 ```text
-notebooks/    Five research notebooks
-README.md     Experiment overview and reproduction limitations
+notebooks/    پنج دفترچهٔ آزمایش
+README.md     معرفی، راهنمای اجرا و محدودیت‌های پژوهش
 ```
 
-The original article title, authors and citation were not included with the supplied code. Add the correct citation here once verified.
+عنوان دقیق مقاله، نام نویسندگان و اطلاعات استناد همراه کدها مشخص نشده است؛ پس از تأیید، آن‌ها را به این بخش اضافه کنید.
