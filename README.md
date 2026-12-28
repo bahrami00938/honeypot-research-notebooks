@@ -12,7 +12,7 @@ Research notebooks for binary classification using text and numerical user featu
 | `notebooks/tensorflow_tfidf.ipynb` | TensorFlow, TF-IDF and numerical features |
 | `notebooks/tensorflow_word2vec.ipynb` | TensorFlow, Word2Vec and numerical features; also contains exploratory FastText cells |
 
-Each notebook includes its original filename in the first cell. Existing cell outputs and execution counts were cleared; original experiment code was retained except for making notebook `pip` magics explicit. Some notebooks include exploratory or repeated cells and are not organized as independent production pipelines.
+Each notebook includes its original filename in the first cell. Existing cell outputs and execution counts were cleared; notebook `pip` magics were made explicit and preprocessing and data splits were updated to reduce leakage. Some notebooks include exploratory or repeated cells and are not organized as independent production pipelines.
 
 ## Data and setup
 
@@ -27,9 +27,10 @@ Open a notebook in Colab or Jupyter, provide the data, and update the paths and 
 
 ## Research limitations
 
-- **Data leakage:** several experiments fit scalers, tokenizers, TF-IDF or Word2Vec on the full dataset before the train/validation/test split. Reported evaluation metrics from those cells should not be treated as unbiased estimates. Fit preprocessing on training data only and rerun the experiments to obtain reliable metrics.
+- **Leakage safeguards:** the notebooks split rows by `user_id` before fitting scalers, vocabularies, TF-IDF, tokenizers or Word2Vec on the training partition. Group splits are deterministic but are not stratified; execution stops if a partition lacks a class. Test rows and users must remain untouched until final evaluation.
+- **Further audit required:** the source and construction of the externally supplied random-forest features are unknown. They may already contain target or test information; their provenance must be verified. Some notebooks explore multiple models on the same test split, so selecting a model based on test results can still bias evaluation. Use validation data for model selection and a fresh held-out test set for the final report.
 - The supplied notebooks contained saved errors in some runs, including `NameError`, `KeyError` and `NotImplementedError`. Clearing outputs does not resolve those errors. Cells may need correction or a compatible environment before execution.
-- The original code uses local Colab/Drive paths, repeated exploratory cells and separate dataset splits. Validate row alignment and dataset provenance before reproducing results.
+- The original code uses local Colab/Drive paths, repeated exploratory cells. Validate row alignment and dataset provenance before reproducing results. Split proportions are approximate because the split is by user rather than row.
 - No model training or end-to-end reproduction has been performed for this repository because the required datasets and original environment were not provided with these notebooks.
 
 ## Repository structure
